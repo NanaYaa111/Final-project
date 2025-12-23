@@ -1,33 +1,55 @@
 ﻿import os
 import time
-from fare import calculate_fare
 from passenger import Passenger
+from fare import calculate_fare
 
-passengers = []         
-bus_capacity = 45    
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
 
-while len(passengers) < bus_capacity:
-    name = input("Enter passenger name: ")
-    kin = input("Enter next of kin: ")
-    weight = float(input("Enter luggage weight (kg): "))
+clear_screen()
+print("Welcome to the Bus Ticket Booking System")
+time.sleep(2)
+clear_screen()
 
-    seat_number = len(passengers) + 1
-    fare = calculate_fare(weight)
+def book_passengers(bus_capacity=45):
+    passengers = []
 
-    new_passenger = Passenger(name, seat_number, kin)
-    passengers.append(new_passenger)
+    while len(passengers) < bus_capacity:
+        print(f"Booking passenger {len(passengers)+1} of {bus_capacity}")
+        
+        name = input("Enter passenger name: ")
+        kin = input("Enter next of kin: ")
+        
+        while True:
+            try:
+                weight = float(input("Enter luggage weight (kg): "))
+                if weight < 0:
+                    print("Weight cannot be negative. Try again.")
+                    continue
+                break
+            except ValueError:
+                print("Please enter a valid number for weight.")
 
-    print("Passenger booked successfully")
-    print("Total fare: GHS", fare)
+        seat_number = len(passengers) + 1
+        fare = calculate_fare(weight)
 
-    choice = input("Do you want to add another passenger? (yes/no): ")
-    if choice != "yes":
-        break
+        passenger = Passenger(name, seat_number, kin)
+        passengers.append(passenger)
 
-print("\nBooking has ended")
-print("\nVIP Passengers (First 5 Bookings):")
+        print(f"Passenger booked successfully! Total far: GHS {fare}\n")
 
-vip_passengers = passengers[:5]
+        choice = input("Do you want to add another passenger? (yes/no): ").lower()
+        if choice != "yes":
+            break
 
-for p in vip_passengers:
-    print(p.name, "- Seat", p.seat)
+    return passengers
+
+def show_vip(passengers, vip_count=5):
+    print("\nVIP Passengers (First 5 bookings):")
+    for p in passengers[:vip_count]:
+        print(f"{p.name} - Seat {p.seat}")
+    print("\n")
+
+all_passengers = book_passengers()
+print("\nBooking has ended.")
+show_vip(all_passengers)
