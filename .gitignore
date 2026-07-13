@@ -1,0 +1,5 @@
+# Compiled Java class files
+*.class
+
+# Python cache
+__pycache__/
